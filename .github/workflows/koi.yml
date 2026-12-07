@@ -1,5 +1,3 @@
-# Copy into your profile repository as .github/workflows/koi.yml, then embed
-# <img src="koi/koi.gif" width="256" alt="My koi"> in its README.md.
 name: Koi
 
 on:
@@ -8,7 +6,9 @@ on:
     - cron: "20 0 * * *"
   workflow_dispatch:
   push:
-    paths: [.github/workflows/koi.yml]
+    paths:
+      - .github/workflows/koi.yml
+      - koi/render_pond.py
 
 permissions:
   contents: write
@@ -23,9 +23,14 @@ jobs:
       - uses: yalongwastaken/git-koi@v1
         with:
           body: asagi
-          size: 768x256
-          scale: 1
-          output-dir: koi
+          output-dir: koi-source
+      - name: Set the koi in the pond
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/koi-python"
+          python="$RUNNER_TEMP/koi-python/bin/python"
+          "$python" -m pip install Pillow==12.2.0
+          "$python" koi/render_pond.py koi-source/koi.gif koi/koi.gif
       - name: Commit the koi if it changed
         shell: bash
         run: |
